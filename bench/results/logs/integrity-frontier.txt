@@ -1,0 +1,15 @@
+# VisionBench integrity log (iris-bench verify)
+# Captured: 2026-12-06 (IST), branch feat/submission-gaps at commit 407da2f
+# Command (from server/): .venv/bin/iris-bench verify --out runs/frontier-all --sample 100
+# runs/frontier-all is the merged frontier run, published as bench/frontier-run/. No model calls.
+
+[iris-bench] PASS Truth and evidence written before any model call: 1183 items and 7 scenes match the build manifest of 2026-11-22T09:16:41+00:00; results written after it
+[iris-bench] PASS Truth code never reads model replies: 5 truth modules (checker, geom, scenes, spec, truth) import no runner, model client or scorer
+[iris-bench] PASS Pictures-mode prompts leak no kinds, ids or measurements: 885 prompts scanned, none names a kind, id or measurement
+[iris-bench] PASS Reference answers re-derived from scene.json by geometry: 100/100 sampled answers re-derived from geometry match
+[iris-bench] PASS Every answer letter is labelled in the item's own pictures: 0 pictures items: every answer letter is labelled in their pictures (298 items' pictures not found in views.json, not checked)
+[iris-bench] WARN Answer balance and chance baselines: J1_sort majority 50% vs chance 42%; J2_who_moves majority 86% vs chance 50%; J3_fix majority 50% vs chance 6%; J4_opening majority 71% vs chance 38%; J5_review majority 50% vs chance 50%; J6_new_clash majority 50% vs chance 50%; J7_pick_valid majority 29%; J8_spatial majority 20% vs chance 23%; J9_relation majority 19% vs chance 18% — imbalanced: J2_who_moves, J4_opening
+[iris-bench] integrity: OK (1183 items)
+[iris-bench] integrity -> runs/frontier-all/integrity.json
+
+# exit code: 0

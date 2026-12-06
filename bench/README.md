@@ -7,6 +7,40 @@ the geometry. The geometry independently verifies the answer.**
 The full design (jobs, categories, ground truth, controls, scoring, limitations) is in
 [docs/visionbench.md](../docs/visionbench.md).
 
+## Run in Docker
+
+One image ([bench/Dockerfile](Dockerfile)) holds Python 3.13 with `server/uv.lock` (`uv sync --locked`), node, the
+renderer's packages and Playwright's headless Chromium (SwiftShader WebGL) with its system libraries. It builds on
+amd64 and arm64 (`--platform linux/amd64` to force amd64). From the repo root:
+
+```bash
+bench/docker-run.sh                       # build + offline demo -> ./out/demo/report.html (no keys, no API calls)
+
+# or by hand
+docker build -f bench/Dockerfile -t iris-visionbench .
+docker run --rm -v "$PWD/out:/out" iris-visionbench                         # the offline demo
+docker run --rm iris-visionbench pytest -q -p no:cacheprovider tests/bench   # the bench tests
+docker run --rm -v "$PWD/out:/out" iris-visionbench iris-bench verify --out /out/demo
+```
+
+The default command runs `iris-bench all --seeds 0:2 --model fake:0.7 --out /out/demo` (generate, render, build, run,
+score, verify, report) and then `iris-bench verify`, and exits with `all`'s code (2 = an integrity check failed; the
+report is still written). `-e SEEDS=0:6 -e RUN=name` change the seeds and the run folder. Any other command runs as
+given in `/app/server` (`iris-bench --help`). The stand-in model's report carries the FAKE MODEL banner.
+
+Real Gemini (paid; always with a budget). Pass the credentials as environment, never bake them into the image:
+
+```bash
+# Gemini API key
+docker run --rm -v "$PWD/out:/out" -e GEMINI_API_KEY \
+  -e MODEL=gemini-3.8-flash -e MAX_USD=2 -e SEEDS=0:6 -e RUN=real iris-visionbench
+# Vertex AI with Application Default Credentials (gcloud auth application-default login)
+docker run --rm -v "$PWD/out:/out" \
+  -v "$HOME/.config/gcloud/application_default_credentials.json:/adc.json:ro" \
+  -e GOOGLE_APPLICATION_CREDENTIALS=/adc.json -e GOOGLE_CLOUD_PROJECT=my-project -e GOOGLE_CLOUD_LOCATION=global \
+  iris-visionbench iris-bench all --seeds 0:6 --model gemini-3.8-flash --max-usd 2 --out /out/real
+```
+
 ## Quick start
 
 From the repo root:

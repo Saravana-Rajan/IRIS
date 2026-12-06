@@ -27,7 +27,7 @@ Our entry to the **Innodata Frontier AI Hackathon 2026, Track 2 "Visual Task Fac
 
 ## For judges: 5-minute tour
 
-**Demo video: [youtu.be/z-OW9ThxPr0](https://youtu.be/z-OW9ThxPr0)** (2:17, narrated, captions on)
+**Demo video: [youtu.be/0B0vSIDoUgE](https://youtu.be/0B0vSIDoUgE)** (2:41, narrated, captions on: the problem, the VisionBench pipeline, frontier Gemini results, the app). Earlier app demo: [youtu.be/z-OW9ThxPr0](https://youtu.be/z-OW9ThxPr0) (2:17)
 
 1. **Read the results:** [Results: frontier models](#results-frontier-models) below, then the full
    [leaderboard](bench/results/leaderboard.md), the [gallery](bench/results/gallery/gallery.md) of right and wrong
@@ -61,6 +61,19 @@ Our entry to the **Innodata Frontier AI Hackathon 2026, Track 2 "Visual Task Fac
 The sample flows replay saved Gemini outputs, and the samples are synthetic. Both are explained in
 [Transparency](#transparency-manual-steps-and-corrections), with the open-source parts we reused in
 [Built with](#built-with-open-source-components-we-reused).
+
+## Submission checklist
+
+Where to find each deliverable the hackathon guide asks for (Track 2).
+
+| Deliverable | Where it is |
+|---|---|
+| 1. Runnable source code with setup instructions | This repo. Setup: [Run locally](#run-locally); benchmark commands: [Run VisionBench](#run-visionbench) and [bench/README.md](bench/README.md) |
+| 2. Sample outputs: generated tasks and model evaluation findings | Generated tasks: [bench/sample-run/](bench/sample-run/README.md) (1,183 items with their pictures). Findings: [leaderboard](bench/results/leaderboard.md), [frontier run](bench/frontier-run/README.md), [partial Gemini 4 runs](bench/results/partial-gemini4.md), [failure gallery](bench/results/gallery/gallery.md) |
+| 3. Validation evidence: test logs, metrics, failure cases, manual fixes, mutation testing | [docs/validation-evidence.md](docs/validation-evidence.md) (one page), with [test logs](bench/results/logs/), [mutation testing](bench/results/mutation.md), [guessability audit](bench/analysis/guessability-frontier.md) and [Transparency](#transparency-manual-steps-and-corrections) |
+| 4. Technical explanation: design, assumptions, reused parts, models, task variation | [docs/visionbench.md](docs/visionbench.md) (jobs, scene generation, visual-only rules, ground truth, controls, visual-challenge axes), [Built with](#built-with-open-source-components-we-reused), [Limitations](#limitations) |
+| 5. Walkthrough demo video | Problem, pipeline and results: [youtu.be/0B0vSIDoUgE](https://youtu.be/0B0vSIDoUgE) (2:41); earlier app demo: [youtu.be/z-OW9ThxPr0](https://youtu.be/z-OW9ThxPr0) |
+| Docker (judges' standard environment) | [bench/Dockerfile](bench/Dockerfile) and [bench/docker-run.sh](bench/docker-run.sh); how to run: [Run in Docker](bench/README.md#run-in-docker) |
 
 ---
 
@@ -209,6 +222,14 @@ The short version; the full list is section 12 of [docs/visionbench.md](docs/vis
   first fix on our list.
 - **Partial frontier runs.** Vertex AI's per-project token quota stopped three Gemini 4 models early. We report them
   only in paired comparisons with Argon.
+- **Two integrity-check gaps, found by our own [mutation testing](bench/results/mutation.md).** The grader caught
+  all 1,129 deliberately wrong answers. Our integrity check, however, misses two kinds of tampering:
+  - a label swapped in only one of an item's pictures, because labels are pooled across the pictures;
+  - a prompt reworded without leaking numbers, because the frozen hash covers the truth and evidence but not the
+    prompt text.
+
+  Both fixes are known and small. We did not change the hash tonight, because changing it would invalidate the
+  frozen answer key behind every run.
 - **Element selection may be easy.** In J2, fixed services carry a visible lock marker, which can make "which element
   moves" a matter of spotting the padlock.
 - **Gemini-only model set.** This is a Google Cloud project, so all six models are Gemini on Vertex AI. No other

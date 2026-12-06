@@ -1,0 +1,28 @@
+# VisionBench test log
+# Captured: 2026-12-06 (IST), branch feat/submission-gaps at commit 407da2f, Python 3.13.15, pytest 9.1.1
+# Command (repo root): server/.venv/bin/python -m pytest -q -p no:cacheprovider server/tests/bench bench/analysis
+# No credentials, no model calls. The 14 skips are renderer tests: node / bench/render node_modules were not
+# installed on this machine. CI installs the renderer and runs them (job 'VisionBench tests').
+
+.........s.............................................................. [ 33%]
+....................................................sssssssssssss....... [ 66%]
+.......................................................................  [100%]
+201 passed, 14 skipped in 3.70s
+
+# Skip reasons (same command with -rs):
+SKIPPED [1] server/tests/bench/test_agentic.py:256: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:43: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:61: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:71: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:135: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:151: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:160: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:169: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:177: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:196: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:205: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:213: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:224: node or bench/render node_modules not installed
+SKIPPED [1] server/tests/bench/test_render.py:234: node or bench/render node_modules not installed
+
+# exit code: 0
