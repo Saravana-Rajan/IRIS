@@ -27,3 +27,6 @@ server/.iris-settings.json
 server/runs/
 server/.bench_cache/
 server/.iris-projects/
+
+# bench/docker-run.sh output
+out/

@@ -1,0 +1,17 @@
+# Build context for bench/Dockerfile (BuildKit reads <Dockerfile>.dockerignore before the root .dockerignore).
+# Allow-list: only what VisionBench needs. Never .env, keys, run folders or node_modules.
+*
+!server/pyproject.toml
+!server/uv.lock
+!server/iris
+!server/iris_bench
+!server/tests/conftest.py
+!server/tests/bench
+!bench/render
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.venv
+**/node_modules
+**/.env
+**/.env.*
