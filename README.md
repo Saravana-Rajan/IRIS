@@ -27,7 +27,7 @@ Our entry to the **Innodata Frontier AI Hackathon 2026, Track 2 "Visual Task Fac
 
 ## For judges: 5-minute tour
 
-**Demo video: [youtu.be/z-OW9ThxPr0](https://youtu.be/z-OW9ThxPr0)** (2:17, narrated, captions on)
+**Demo video: [youtu.be/0B0vSIDoUgE](https://youtu.be/0B0vSIDoUgE)** (2:41, narrated, captions on: the problem, the VisionBench pipeline, frontier Gemini results, the app). Earlier app demo: [youtu.be/z-OW9ThxPr0](https://youtu.be/z-OW9ThxPr0) (2:17)
 
 1. **Read the results:** [Results: frontier models](#results-frontier-models) below, then the full
    [leaderboard](bench/results/leaderboard.md), the [gallery](bench/results/gallery/gallery.md) of right and wrong
@@ -72,7 +72,7 @@ Where to find each deliverable the hackathon guide asks for (Track 2).
 | 2. Sample outputs: generated tasks and model evaluation findings | Generated tasks: [bench/sample-run/](bench/sample-run/README.md) (1,183 items with their pictures). Findings: [leaderboard](bench/results/leaderboard.md), [frontier run](bench/frontier-run/README.md), [partial Gemini 4 runs](bench/results/partial-gemini4.md), [failure gallery](bench/results/gallery/gallery.md) |
 | 3. Validation evidence: test logs, metrics, failure cases, manual fixes, mutation testing | [docs/validation-evidence.md](docs/validation-evidence.md) (one page), with [test logs](bench/results/logs/), [mutation testing](bench/results/mutation.md), [guessability audit](bench/analysis/guessability-frontier.md) and [Transparency](#transparency-manual-steps-and-corrections) |
 | 4. Technical explanation: design, assumptions, reused parts, models, task variation | [docs/visionbench.md](docs/visionbench.md) (jobs, scene generation, visual-only rules, ground truth, controls, visual-challenge axes), [Built with](#built-with-open-source-components-we-reused), [Limitations](#limitations) |
-| 5. Walkthrough demo video | Benchmark walkthrough: <!-- VIDEO:WALKTHROUGH -->; full demo: [youtu.be/z-OW9ThxPr0](https://youtu.be/z-OW9ThxPr0) |
+| 5. Walkthrough demo video | Problem, pipeline and results: [youtu.be/0B0vSIDoUgE](https://youtu.be/0B0vSIDoUgE) (2:41); earlier app demo: [youtu.be/z-OW9ThxPr0](https://youtu.be/z-OW9ThxPr0) |
 | Docker (judges' standard environment) | [bench/Dockerfile](bench/Dockerfile) and [bench/docker-run.sh](bench/docker-run.sh); how to run: [Run in Docker](bench/README.md#run-in-docker) |
 
 ---
