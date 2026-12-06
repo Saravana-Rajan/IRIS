@@ -1,0 +1,24 @@
+{
+  "slide_a": {
+    "kicker": "Results · 3 complete Gemini runs, 298 picture questions each",
+    "title": "Frontier model results.",
+    "chart_label": "Accuracy by model · 298 picture questions per model",
+    "bullets": [
+      {"icon": "check", "title": "The benchmark separates models", "text": "**Gemini 4 Argon 71.8%** [67–77] > 3.8 Flash **61.4%** > 3.5 Flash-Lite **46.3%**. Every gap is significant (paired McNemar, Holm)."},
+      {"icon": "check", "title": "Pictures are needed", "text": "No image: **≈30%** for all. Vision lift **+41.9 / +30.9 / +14.8 pts**, significant for every model; a wrong picture cuts accuracy by 31.9 pts on average. Vision-required subset: Argon **73%** with pictures vs **29%** blind."},
+      {"icon": "warn", "title": "Seeing, not reasoning, is the bottleneck", "text": "Give the measurements as text and accuracy rises: Argon **77.8%**, Flash **75.6%**."}
+    ],
+    "note": "Partial Gemini 4 Carbon / Hydrogen / Neon runs (quota-limited) are not significantly different from Argon on the same questions · 95% bootstrap CIs in bench/results/leaderboard.md"
+  },
+  "slide_b": {
+    "kicker": "Findings · where models fail",
+    "title": "Where models fail.",
+    "chart_label": "Accuracy by category × model · with pictures",
+    "bullets": [
+      {"icon": "cross", "title": "Openings and “is this fix valid?”", "text": "Hardest categories: **opening selection** (mean 38.1%) and **resolution validity** (mean 43.7%; Argon 57.1%, Flash 38.1%)."},
+      {"icon": "warn", "title": "Confidently wrong", "text": "**27.5%–53.7%** of picture answers are confidently wrong (conf ≥ 0.8); ECE **0.235–0.520**. Every model is significantly overconfident."},
+      {"icon": "cross", "title": "Why it matters", "text": "An approved fix that still clashes means **rework on site**."}
+    ],
+    "callout": "So Iris checks **every** AI answer with exact geometry."
+  }
+}

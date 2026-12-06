@@ -1,18 +1,24 @@
-# Iris
+# Iris VisionBench
 
-**AI proposes. Geometry proves. The engineer decides.**
+**A factory of visual engineering tasks: synthetic building-services scenes, questions a coordinator asks, and
+reference answers computed from geometry, never from a model.**
 
+> *The model sees the scene. Iris knows the geometry. The geometry independently verifies the answer.*
+
+[![Innodata Frontier AI Hackathon 2026](https://img.shields.io/badge/Innodata_Hackathon_2026-Track_2_Visual_Task_Factory-00897B?style=for-the-badge)](docs/visionbench.md)
 [![Live app](https://img.shields.io/badge/Live_app-iris--techjays.web.app-1A73E8?style=for-the-badge)](https://iris-techjays.web.app)
 [![Built by Techjays](https://img.shields.io/badge/Built_by-Techjays-111111?style=for-the-badge)](#team)
 [![Google Cloud](https://img.shields.io/badge/Google_Cloud-Cloud_Run_%C2%B7_Firebase_%C2%B7_Vertex_AI-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)](docs/architecture/17-deployment-and-operations.md)
 [![Gemini](https://img.shields.io/badge/Gemini-on_Vertex_AI-8E24AA?style=for-the-badge&logo=googlegemini&logoColor=white)](docs/architecture/08-ai-models-prompts-and-spend.md)
-[![Innodata Frontier AI Hackathon 2026](https://img.shields.io/badge/Innodata_Hackathon_2026-Track_2_Visual_Task_Factory-00897B?style=for-the-badge)](docs/visionbench.md)
 
-**Live app: <https://iris-techjays.web.app>** · Built by **Techjays** on **Google Cloud** · Our entry to the
-**Innodata Frontier AI Hackathon 2026, Track 2 "Visual Task Factory"**
+Our entry to the **Innodata Frontier AI Hackathon 2026, Track 2 "Visual Task Factory"**, built by **Techjays** on
+**Google Cloud**. VisionBench comes out of **Iris Engineering**, our MEP coordination app
+(live: <https://iris-techjays.web.app>), and uses the same geometry that checks the app's fixes as its grader.
 
-[For judges](#for-judges-5-minute-tour) · [The problem](#the-problem) · [What Iris does](#what-iris-does) ·
-[Results](#results) · [How it works](#how-it-works) · [Tech stack](#tech-stack) ·
+[For judges](#for-judges-5-minute-tour) · [Results](#results-frontier-models) ·
+[VisionBench](#visionbench-the-track-2-benchmark) · [Limitations](#limitations) ·
+[Next](#what-we-would-do-next) · [Iris Engineering](#iris-engineering-the-application-the-benchmark-comes-from) ·
+[How it works](#how-it-works) · [Tech stack](#tech-stack) ·
 [Built with](#built-with-open-source-components-we-reused) ·
 [Transparency](#transparency-manual-steps-and-corrections) · [Run locally](#run-locally) · [Deploy](#deploy) ·
 [Repository map](#repository-map)
@@ -23,15 +29,14 @@
 
 **Demo video: [youtu.be/z-OW9ThxPr0](https://youtu.be/z-OW9ThxPr0)** (2:17, narrated, captions on)
 
-1. **Open the live app:** <https://iris-techjays.web.app>. No sign-in, and the sample flows below cost nothing.
-2. **Try the sample building → Prepare fixes.** Iris finds 464 clashes in the synthetic Northbank building, then the
-   review queue shows a geometry-verified fix for each of 8 clashes, with a 3D Before / After view. Accept, reject or
-   ask for another. On clash #1 the fix raises the duct 400 mm through the girder's web opening, the designer's own fix.
-3. **Try the sample drawings.** Gemini's reading of the sample PDF sheets, each item checked against the PDF's text
-   layer, and the 4 planted drawing-vs-model mismatches under Mismatches.
-4. **Inspect the benchmark outputs:** [bench/sample-run/](bench/sample-run/README.md) holds a real VisionBench run on
+1. **Read the results:** [Results: frontier models](#results-frontier-models) below, then the full
+   [leaderboard](bench/results/leaderboard.md), the [gallery](bench/results/gallery/gallery.md) of right and wrong
+   answers next to the pictures the model saw, and the [no-image guessability analysis](bench/analysis/).
+2. **See how a question is made and graded:** [docs/visionbench.md](docs/visionbench.md), sections 2 (jobs), 5
+   (visual-only rules), 6 (ground truth from geometry) and 7 (controls).
+3. **Inspect a committed run:** [bench/sample-run/](bench/sample-run/README.md) holds the first VisionBench run on
    Gemini 3.8 Flash: 1,183 items, 160 graded answers, the report, the integrity check and the pictures the model saw.
-5. **Run the tests** (setup in [Run locally](#run-locally); no credentials, no paid calls):
+4. **Run the tests** (setup in [Run locally](#run-locally); no credentials, no paid calls):
 
    ```bash
    uv run --directory server --locked pytest -q              # server, including VisionBench
@@ -39,12 +44,19 @@
    npm test --prefix web                                     # web
    ```
 
-6. **Run VisionBench offline for free** with a stand-in model, from `server/`:
+5. **Run VisionBench offline for free** with a stand-in model, from `server/`:
 
    ```bash
    (cd ../bench/render && npm ci && npx playwright install chromium)   # the renderer, once
    uv run iris-bench all --seeds 0:3 --model fake:0.7 --out runs/demo
    ```
+
+6. **Open the application the benchmark comes from:** <https://iris-techjays.web.app>. No sign-in, and the sample
+   flows cost nothing. Try the sample building → **Prepare fixes**: Iris finds 464 clashes in the synthetic Northbank
+   building, then the review queue shows a geometry-verified fix for each of 8 clashes, with a 3D Before / After view.
+   On clash #1 the fix raises the duct 400 mm through the girder's web opening, the designer's own fix. The sample
+   drawings show Gemini's reading of the PDF sheets, each item checked against the PDF's text layer, and the 4
+   planted drawing-vs-model mismatches.
 
 The sample flows replay saved Gemini outputs, and the samples are synthetic. Both are explained in
 [Transparency](#transparency-manual-steps-and-corrections), with the open-source parts we reused in
@@ -52,18 +64,194 @@ The sample flows replay saved Gemini outputs, and the samples are synthetic. Bot
 
 ---
 
-## The problem
+## Results: frontier models
+
+Run on 2026-12-06 on Vertex AI. Every model got the same frozen questions: the same 1,183-item answer key, hashed
+before any model call, from the [first run](bench/sample-run/README.md). Every model also got the same prompts,
+pictures and request settings (section 8 of [docs/visionbench.md](docs/visionbench.md)). Every answer is graded by
+geometry, and the integrity check passes ([bench/frontier-run/](bench/frontier-run/README.md)).
+
+**Three complete runs:** each model answered all 298 picture questions, the same 298 questions with no image, and
+45 each with the wrong picture and with measurements as text.
+
+| Model | Pictures [95% CI] | No image | Vision lift (paired) | Wrong picture | Pictures + text | Confidently wrong | ECE | $ / correct |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| **Gemini 4 Argon** (`gemini-4-argon`) | **71.8%** [67–77] | 29.9% | **+41.9 pts*** | 17.8% | 77.8% | 27.5% | 0.235 | $0.016 |
+| Gemini 3.8 Flash | 61.4% [56–67] | 30.5% | +30.9 pts* | 11.1% | 75.6% | 38.3% | 0.348 | $0.025 |
+| Gemini 3.5 Flash-Lite | 46.3% [41–52] | 31.5% | +14.8 pts* | 40.0% | 57.8% | 53.7% | 0.520 | $0.003 |
+
+\* The 95% CI excludes 0. "Wrong picture" means another scene's pictures, so lower is the expected result.
+"Confidently wrong" means confidence ≥ 0.8 and wrong. The table holds 2,058 graded answers.
+
+![Accuracy by model and input mode](bench/results/accuracy_by_model.png)
+
+**What it shows:**
+- **The benchmark separates models.** Argon beats 3.8 Flash by 10.4 points, and 3.8 Flash beats Flash-Lite by 15.1
+  points. Each gap is significant (exact McNemar on the same questions, Holm-adjusted p < 0.05).
+- **The questions need the picture.** With no image, every model falls to about 30%. The vision lift is significant
+  for all three models. On the jobs that pass our guessability audit (205 questions), Argon scores **73% with pictures
+  against 29% blind** ([audit](bench/analysis/guessability-frontier.md)).
+- **Seeing is the bottleneck, not reasoning.** Given the same geometry as measured text, Argon and Flash reach 76–78%.
+  Most errors are in reading the picture.
+- **The hard part is judging fixes.** Opening selection and resolution validity ("does this fix work?") are the
+  weakest categories. Those are exactly the calls that put a bad move on the drawings
+  ([heatmap](bench/results/category_heatmap.png), [gallery](bench/results/gallery/gallery.md)).
+- **Every model is overconfident.** Stated confidence exceeds accuracy for all three. Even Argon is confidently wrong
+  on 27.5% of picture questions, so a confidence score cannot stand in for a geometry check.
+
+**Partial Gemini 4 runs.** We also ran `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`. Vertex AI's
+per-project token quota for these models cut them off after 124, 79 and 23 picture questions. Raw accuracy on a smaller
+subset is not comparable, so we compared each one with Argon on exactly the same questions
+([partial-gemini4.md](bench/results/partial-gemini4.md)):
+- No partial model differs significantly from Argon.
+- Hydrogen, the deep-thinking model, cost about 10× more per answer than Argon and scored 10 points lower on its 79
+  shared questions. That gap is not significant, so the result is no evidence that the extra thinking helps here.
+
+- **Full leaderboard,** per job, per category and per control mode, with 95% bootstrap intervals:
+  [bench/results/leaderboard.md](bench/results/leaderboard.md)
+- **Gallery:** sample questions with each model's answer, the reference answer and the checker's reason:
+  [bench/results/gallery/gallery.md](bench/results/gallery/gallery.md)
+- **Guessability audit:** chance level, majority baseline and no-image accuracy per job:
+  [bench/analysis/guessability-frontier.md](bench/analysis/guessability-frontier.md)
+- **The run itself:** every reply, grade, cost and the integrity check:
+  [bench/frontier-run/](bench/frontier-run/README.md)
+
+Read the numbers with the [Limitations](#limitations) in mind. Some jobs have few items, and the audit flags two jobs
+with lopsided answer keys (J2, J4) whose questions can be partly answered without the picture.
+
+<details>
+<summary><b>First run (Nov 2026, Gemini 3.8 Flash)</b>: the earlier single-model result</summary>
+
+The first paid run used 7 seeds, 95 picture questions and 21–22 questions per control mode. It cost $2.33 for 170
+calls, and the integrity check passed. It is committed in full in [bench/sample-run/](bench/sample-run/README.md).
+
+| Mode | Accuracy [95% CI] | n |
+|---|---|---|
+| Pictures | **58%** [47, 67] | 95 |
+| No picture | **36%** [18, 59] | 22 |
+| Wrong picture (swapped) | **14%** [0, 32] | 22 |
+| Pictures + measurements as text | **90%** [76, 100] | 21 |
+
+**Calibration (pictures):**
+- Mean confidence was 0.96, against 58% accuracy.
+- **ECE was 0.385**, and 42% of the picture answers were confidently wrong (confidence ≥ 0.8).
+
+**Per category (pictures):**
+
+| Category | Accuracy | n |
+|---|---|---|
+| Element selection (which element moves) | 100% | 11 |
+| Movement estimation | 73% | 11 |
+| New clash detection | 73% | 11 |
+| Clash identification | 64% | 11 |
+| Relationship understanding | 64% | 11 |
+| Spatial reasoning | 55% | 11 |
+| Opening selection | 29% | 7 |
+| Resolution validity (is this fix good?) | 27% | 22 |
+
+**What this showed:**
+- **The model really uses the picture:** its accuracy falls to 14% with the wrong one.
+- **It reasons well from numbers:** 90% with the measurements as text.
+- **It is weak at reading geometry from pictures:** 58%, and it is weakest when judging whether a fix works or an
+  opening fits.
+- **It is overconfident.**
+
+The samples are small (n = 7–22 per category, with wide intervals), so read these numbers as a first measurement,
+not a ranking. `iris-bench score` and `verify` re-check the committed run offline.
+
+</details>
+
+---
+
+## VisionBench: the Track 2 benchmark
+
+VisionBench is a factory of visual engineering tasks for multimodal models ([design](docs/visionbench.md),
+[quick start](bench/README.md)):
+
+- **Synthetic scenes.** Each seed gives a deterministic ceiling void: steel beams with web openings, a slab, ducts,
+  pipes and cable trays, and planted clashes, near misses and by-design contacts. Each scene is also written out as
+  an IFC4 file.
+- **Rendered views.** A three.js renderer in headless Chromium draws views A, B and C, top and section views, and
+  before/after pictures of proposed fixes. The elements are labelled with neutral letters.
+- **8 engineering question categories,** taken from a coordinator's real workflow: clash identification, element
+  selection (which element moves), movement estimation, opening selection, resolution validity, new clash detection,
+  spatial reasoning, and relationship understanding. Nine jobs (J1 to J9) feed these categories.
+- **Ground truth from geometry only.** The reference answers are computed from the scene's geometry and are never
+  taken from a model. A fix question has no single "right" answer: the model's proposed move is applied and the
+  geometry checker decides whether it works.
+- **Controls that separate seeing from guessing:** the same questions with **no image**, with the **wrong image**
+  (swapped), and with **images plus measurements as text**.
+- **Integrity checks:**
+  - the answer key is frozen and hashed before any model call;
+  - the truth code never imports the runner or a model client;
+  - the picture prompts are scanned for leaked kinds, ids and measurements;
+  - a sample of reference answers is re-derived from the scene by geometry;
+  - every answer letter must be visible in the item's own pictures.
+- **Scoring:** accuracy per category with 95% bootstrap confidence intervals, calibration (ECE, Brier), "confidently
+  wrong" rates, an error taxonomy, and a cost-weighted score.
+
+**Why errors matter.** Each wrong answer maps to a cost on site: calling a real clash "not touching" means a duct is
+installed into a beam's flange and cut out later; approving a fix that does not work puts a bad move on the drawings.
+The full error-to-site table is section 1 of [docs/visionbench.md](docs/visionbench.md).
+
+## Limitations
+
+The short version; the full list is section 12 of [docs/visionbench.md](docs/visionbench.md).
+
+- **One generator family.** Every scene is a synthetic ceiling void (MEP coordination: beams, openings, ducts, pipes,
+  trays). Results say how models read clean coordination renders, not site photos or production models.
+- **Small n for some jobs.** Some jobs have few base items; J4 (opening selection) has only 7. Per-job intervals are
+  wide, and we make no claim where they overlap.
+- **Some questions are partly answerable without the image.** The [guessability audit](bench/analysis/guessability-frontier.md)
+  flags J2 (who moves) and J4 (opening). Their answer keys are lopsided: "A" is the mover in 12 of 14 J2 questions,
+  and "P" is right in 5 of 7 J4 questions. It also flags J9 marginally, at no-image 23% against an 18% chance level.
+  The headline vision lift holds on the remaining jobs. The generator should balance answer letters; that is the
+  first fix on our list.
+- **Partial frontier runs.** Vertex AI's per-project token quota stopped three Gemini 4 models early. We report them
+  only in paired comparisons with Argon.
+- **Element selection may be easy.** In J2, fixed services carry a visible lock marker, which can make "which element
+  moves" a matter of spotting the padlock.
+- **Gemini-only model set.** This is a Google Cloud project, so all six models are Gemini on Vertex AI. No other
+  vendor's models were run.
+- **Default thinking level.** Each model ran at Google's default thinking level; we did not sweep thinking levels.
+- **One seed set.** All questions come from a single set of 7 seeds, run once per model; we have no run-to-run
+  variance.
+- **Cost caps.** Every paid run is capped with `--max-usd`, which limited how many items and repeats we could afford.
+
+## What we would do next
+
+- Add a second and third scene family (the PDF drawing sheets and STEP machine assemblies Iris Engineering already
+  reads), so results are not tied to one generator.
+- Grow the small jobs (J4 first) and add more seed sets, with repeat runs to measure variance.
+- Use the no-image results to drop or re-balance questions that can be guessed, and add J2 variants where the
+  constraint is not shown by a lock marker.
+- Finish the counterfactual control (one geometric change that flips the answer) and the run-wide engine cross-check
+  with a visible-pixel filter, both specified in [docs/visionbench.md](docs/visionbench.md) and in progress.
+- Run non-Gemini models through the same runner, and sweep thinking levels (`--thinking` already exists).
+- Benchmark the other fix kinds Iris Engineering makes (offsets with bends, reroutes, trims, resizes), not only one
+  straight move.
+
+---
+
+## Iris Engineering: the application the benchmark comes from
+
+**AI proposes. Geometry proves. The engineer decides.**
+
+VisionBench's questions are the steps of a real coordination workflow, and its grader is the geometry check Iris
+Engineering runs on every AI fix. This section explains that application and why a wrong visual answer is costly in it.
+
+### The problem
 
 On a building project, the structure, ducts, pipes and cable trays are designed by different teams in separate 3D
 models, and they collide. These collisions are called clashes. Engineers spend days finding them, working out fixes,
 and checking the 2D PDF drawings against the 3D model by hand. AI can help, but it can also confidently propose a
-fix that is physically wrong.
+fix that is physically wrong. That is why VisionBench measures whether a model's visual answer is geometrically
+correct, not whether it sounds reasonable.
 
-## What Iris does
+### What Iris Engineering does
 
-Iris is one product in two parts. Both rest on the same idea: an AI answer counts only after geometry has checked it.
-
-### 1. Iris Engineering: the coordination app
+Iris is one product in two parts: Iris Engineering (this app) and Iris VisionBench (above). Both rest on the same
+idea: an AI answer counts only after geometry has checked it.
 
 ```mermaid
 flowchart LR
@@ -95,40 +283,9 @@ flowchart LR
 - **Bring your own agent.** An MCP server exposes the same operations, behind the same geometry check
   ([docs/mcp.md](docs/mcp.md)).
 
-### 2. Iris VisionBench: the Track 2 benchmark
-
-> *The model sees the scene. Iris knows the geometry. The geometry independently verifies the answer.*
-
-VisionBench is a factory of visual engineering tasks for multimodal models ([design](docs/visionbench.md),
-[quick start](bench/README.md)):
-
-- **Synthetic scenes.** Each seed gives a deterministic ceiling void: steel beams with web openings, a slab, ducts,
-  pipes and cable trays, and planted clashes, near misses and by-design contacts. Each scene is also written out as
-  an IFC4 file.
-- **Rendered views.** A three.js renderer in headless Chromium draws views A, B and C, top and section views, and
-  before/after pictures of proposed fixes. The elements are labelled with neutral letters.
-- **8 engineering question categories,** taken from a coordinator's real workflow: clash identification, element
-  selection (which element moves), movement estimation, opening selection, resolution validity, new clash detection,
-  spatial reasoning, and relationship understanding. Nine jobs (J1 to J9) feed these categories.
-- **Ground truth from geometry only.** The reference answers are computed from the scene's geometry and are never
-  taken from a model. A fix question has no single "right" answer: the model's proposed move is applied and the
-  geometry checker decides whether it works.
-- **Controls that separate seeing from guessing:** the same questions with **no image**, with the **wrong image**
-  (swapped), and with **images plus measurements as text**.
-- **Integrity checks:**
-  - the answer key is frozen and hashed before any model call;
-  - the truth code never imports the runner or a model client;
-  - the picture prompts are scanned for leaked kinds, ids and measurements;
-  - a sample of reference answers is re-derived from the scene by geometry;
-  - every answer letter must be visible in the item's own pictures.
-- **Scoring:** accuracy per category with 95% bootstrap confidence intervals, calibration (ECE, Brier), "confidently
-  wrong" rates, an error taxonomy, and a cost-weighted score.
-
-## Results
+### Iris Engineering results
 
 All numbers below are measured. Model runs use Gemini 3.8 Flash on Vertex AI, and the demo data is synthetic.
-
-### Iris Engineering
 
 | What | Result |
 |---|---|
@@ -139,48 +296,7 @@ All numbers below are measured. Model runs use Gemini 3.8 Flash on Vertex AI, an
 | Review queue: 8 sample clashes | **8 / 8 got a geometry-verified fix**, in 22 s for $0.06. On the 3 hard transfer-girder clashes, the AI's fixes match the designer's real revision: **duct +400 mm, cable tray +250 mm, cold-water main +280 mm** |
 | 2D drawing reader: the sample M-201 sheets | **119 / 123 items confirmed** against the PDF text layer. It found **exactly the 4 planted** drawing-vs-model mismatches, with **0 false alarms** on the clean sheet |
 
-### Iris VisionBench: Gemini 3.8 Flash
-
-The first paid run used 7 seeds, 95 picture questions and 21–22 questions per control mode. It cost $2.33 for 170
-calls, and the integrity check passed.
-
-| Mode | Accuracy [95% CI] | n |
-|---|---|---|
-| Pictures | **58%** [47, 67] | 95 |
-| No picture | **36%** [18, 59] | 22 |
-| Wrong picture (swapped) | **14%** [0, 32] | 22 |
-| Pictures + measurements as text | **90%** [76, 100] | 21 |
-
-**Calibration (pictures):**
-- Mean confidence was 0.96, against 58% accuracy.
-- **ECE was 0.385**, and 42% of the picture answers were confidently wrong (confidence ≥ 0.8).
-
-**Per category (pictures):**
-
-| Category | Accuracy | n |
-|---|---|---|
-| Element selection (which element moves) | 100% | 11 |
-| Movement estimation | 73% | 11 |
-| New clash detection | 73% | 11 |
-| Clash identification | 64% | 11 |
-| Relationship understanding | 64% | 11 |
-| Spatial reasoning | 55% | 11 |
-| Opening selection | 29% | 7 |
-| Resolution validity (is this fix good?) | 27% | 22 |
-
-**What this shows:**
-- **The model really uses the picture:** its accuracy falls to 14% with the wrong one.
-- **It reasons well from numbers:** 90% with the measurements as text.
-- **It is weak at reading geometry from pictures:** 58%, and it is weakest when judging whether a fix works or an
-  opening fits.
-- **It is overconfident.**
-
-This is why Iris never trusts a model's answer without a geometry check. The samples are small (n = 7–22 per
-category, with wide intervals), so read these numbers as a first measurement, not a ranking.
-
-The whole run is committed in [bench/sample-run/](bench/sample-run/README.md): the items and prompts, Gemini's replies,
-the graded results, the scores, the integrity check, the report and the pictures. `iris-bench score` and `verify`
-re-check it offline.
+The product never trusts a model's answer without a geometry check, and VisionBench is how we measure why.
 
 ## How it works
 
@@ -228,7 +344,7 @@ with [01 · Product and journeys](docs/architecture/01-product-and-journeys.md) 
 
 | Layer | Technology |
 |---|---|
-| AI | **Gemini 3.8 Flash** (every role by default: proposals, second tries at thinking high, triage, titles, drawing reading, voice, benchmark runs), **Gemini 4 Argon** (optional, by env var), **Gemini 3.1 Flash Image** (pictures of an accepted fix) · Vertex AI + google-genai SDK · multimodal prompts (3 views per clash plus measurements) · structured JSON output · agentic propose → verify → retry → rank loop · Model Context Protocol server |
+| AI | **Gemini 3.8 Flash** (every role by default: proposals, second tries at thinking high, triage, titles, drawing reading, voice, benchmark runs), **Gemini 4 Argon** (optional, by env var), **Gemini 3.1 Flash Image** (pictures of an accepted fix) · **VisionBench models:** Gemini 4 Argon, Carbon, Neon and Hydrogen, Gemini 3.8 Flash, Gemini 3.5 Flash-Lite · Vertex AI + google-genai SDK · multimodal prompts (3 views per clash plus measurements) · structured JSON output · agentic propose → verify → retry → rank loop · Model Context Protocol server |
 | Backend | Python 3.13, uv · FastAPI, Uvicorn, Pydantic · IfcOpenShell 0.9 · OpenCASCADE (cadquery-ocp) · NumPy · pypdfium2 + pdfplumber (PDF drawings) · ReportLab, WeasyPrint (PDF reports) · defusedxml |
 | Frontend | React 19, TypeScript 5.9, Vite 8 · three.js + web-ifc (batched meshes) · dockview · lucide-react |
 | Benchmark | Seeded scene generator, closed-form geometry checker · three.js renderer in headless Chromium (Playwright) · IFC4 export · bootstrap CIs, ECE, Brier |
@@ -468,7 +584,9 @@ one-time setup is `deploy/github-setup.sh`, and `deploy/deploy.sh` still deploys
 | [`server/iris_bench/`](server/iris_bench/) | VisionBench: scenes, geometry truth, jobs, runner, scoring, integrity checks, report, CLI (`iris-bench`) |
 | [`server/tests/`](server/tests/) | The pytest suites (VisionBench in `tests/bench/`) |
 | [`bench/`](bench/README.md) | VisionBench quick start and the headless three.js renderer (`bench/render/`) |
-| [`bench/sample-run/`](bench/sample-run/README.md) | A real VisionBench run on Gemini 3.8 Flash: items, replies, grades, scores, integrity check, report and pictures |
+| [`bench/results/`](bench/results/leaderboard.md) | The frontier-model results: the leaderboard, charts and the [gallery](bench/results/gallery/gallery.md) |
+| [`bench/analysis/`](bench/analysis/) | The no-image guessability analysis, per job |
+| [`bench/sample-run/`](bench/sample-run/README.md) | The first VisionBench run on Gemini 3.8 Flash: items, replies, grades, scores, integrity check, report and pictures |
 | [`web/`](web/) | The React + three.js web app (`web/src/`) and its tests |
 | [`samples/`](samples/README.md) | Synthetic demo models, sample PDF drawings with answer keys, saved checks and saved AI replies |
 | [`evals/`](evals/README.md) | Real-model evals and the scripts that make the saved sample data |
@@ -481,6 +599,10 @@ one-time setup is `deploy/github-setup.sh`, and `deploy/deploy.sh` still deploys
 ## Screenshots
 
 See it live at <https://iris-techjays.web.app>.
+
+**VisionBench:** `gemini-3.8-flash`, 7 seeds: accuracy per job with pictures, and the picture controls.
+
+![The VisionBench report: accuracy per job and the picture controls](docs/media/visionbench.webp)
 
 **Home:** start a project, or try the sample building or its drawings.
 
@@ -497,10 +619,6 @@ See it live at <https://iris-techjays.web.app>.
 **Drawings:** the sample PDF sheet read by AI and checked against the model: four mismatches.
 
 ![The drawing reader's Mismatches tab: four mismatches between the sheet and the model](docs/media/drawings.webp)
-
-**VisionBench:** `gemini-3.8-flash`, 7 seeds: accuracy per job with pictures, and the picture controls.
-
-![The VisionBench report: accuracy per job and the picture controls](docs/media/visionbench.webp)
 
 ## Team
 
