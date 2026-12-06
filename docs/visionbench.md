@@ -19,6 +19,12 @@ confidently wrong and plausible but wrong) and the report. A Gemini 3.8 Flash ru
 report: [bench/sample-run/](../bench/sample-run/README.md). The few parts still marked **(in progress)** are specified
 but not yet part of a run.
 
+**Frontier run (2026-12-06).** Three complete runs, `gemini-4-argon`, `gemini-3.8-flash` and `gemini-3.5-flash-lite`,
+each answered 686 questions from the same frozen answer key: 298 with pictures, 298 with no image, and 45 each with
+the wrong picture and with pictures plus text. Three partial Gemini 4 runs, `gemini-4-carbon`, `gemini-4-hydrogen` and
+`gemini-4-neon`, were stopped by Vertex AI's per-project token quota and are compared with Argon on the same
+questions. Results are in section 11 and [bench/results/leaderboard.md](../bench/results/leaderboard.md).
+
 ## 1. The application: MEP coordination
 
 On a building project, the structure (beams, columns, slabs) and the services (ductwork, pipework, cable trays) are
@@ -265,40 +271,136 @@ just how many things there are. Scoring slices accuracy by each.
 | Constraints | `locked`, `allowed_moves` (`--locked-services`) | Which element may move, shown only by a badge | |
 | Relationship type | J8/J9 | Above/below, between, order, crosses, parallel, passes through, supports, touches | |
 
-## 11. Limitations
+## 11. Results
+
+### Frontier models (Dec 2026)
+
+Gemini models on Vertex AI answered one frozen question set from 7 seeds, with the answer key hashed before any
+model call. Every model got the same prompts, pictures and request settings (section 8), at its default thinking
+level. The complete runs answered all 298 picture questions and all 298 no-image questions:
+
+| Model | Pictures [95% CI] | No image | Vision lift | Pictures + text | Confidently wrong |
+|---|--:|--:|--:|--:|--:|
+| gemini-4-argon | 71.8% [67–77] | 29.9% | +41.9 pts | 77.8% | 27.5% |
+| gemini-3.8-flash | 61.4% [56–67] | 30.5% | +30.9 pts | 75.6% | 38.3% |
+| gemini-3.5-flash-lite | 46.3% [41–52] | 31.5% | +14.8 pts | 57.8% | 53.7% |
+
+What the table shows:
+- Every gap between models is significant (paired McNemar, Holm).
+- Every vision lift is significant.
+- On the six jobs that pass the guessability audit, Argon scores 73% with pictures against 29% blind.
+
+- Leaderboard per job, per category and per control mode, with bootstrap 95% intervals:
+  [bench/results/leaderboard.md](../bench/results/leaderboard.md)
+- Partial Gemini 4 runs compared with Argon on the same questions:
+  [bench/results/partial-gemini4.md](../bench/results/partial-gemini4.md)
+- Gallery of questions with each model's answer, the reference answer and the checker's reason:
+  [bench/results/gallery/gallery.md](../bench/results/gallery/gallery.md)
+- Guessability audit (chance, majority baseline, no-image accuracy per job):
+  [bench/analysis/guessability-frontier.md](../bench/analysis/guessability-frontier.md)
+- The run: [bench/frontier-run/](../bench/frontier-run/README.md)
+
+### First run (Nov 2026, Gemini 3.8 Flash)
+
+The first paid run used 7 seeds, 95 picture questions and 21–22 questions per control mode. It cost $2.33 for 170
+calls, and the integrity check passed. The whole run is committed in
+[bench/sample-run/](../bench/sample-run/README.md): the items and prompts, Gemini's replies, the graded results, the
+scores, the integrity check, the report and the pictures. `iris-bench score` and `verify` re-check it offline.
+
+| Mode | Accuracy [95% CI] | n |
+|---|---|---|
+| Pictures | **58%** [47, 67] | 95 |
+| No picture | **36%** [18, 59] | 22 |
+| Wrong picture (swapped) | **14%** [0, 32] | 22 |
+| Pictures + measurements as text | **90%** [76, 100] | 21 |
+
+Calibration (pictures): mean confidence 0.96 against 58% accuracy; ECE 0.385; 42% of the picture answers were
+confidently wrong (confidence ≥ 0.8).
+
+| Category (pictures) | Accuracy | n |
+|---|---|---|
+| Element selection (which element moves) | 100% | 11 |
+| Movement estimation | 73% | 11 |
+| New clash detection | 73% | 11 |
+| Clash identification | 64% | 11 |
+| Relationship understanding | 64% | 11 |
+| Spatial reasoning | 55% | 11 |
+| Opening selection | 29% | 7 |
+| Resolution validity (is this fix good?) | 27% | 22 |
+
+What it showed: the model uses the picture (14% with the wrong one); it reasons well from numbers (90% with the
+measurements as text); it is weak at reading geometry from pictures, weakest on whether a fix works or an opening
+fits; and it is overconfident. With n = 7–22 per category, this is a first measurement, not a ranking.
+
+## 12. Limitations
+
+**About the evidence.**
+
+- **One generator family.** Every scene is a synthetic ceiling void from one generator (MEP coordination: beams with
+  web openings, a slab, ducts, pipes, trays, brackets). A model that does well here has shown it reads clean
+  coordination renders; it has not shown it reads site photos, production models or other kinds of drawing.
+- **Small n for some jobs.** Items per job are uneven. J4 (opening selection) has only 7 base items, so its accuracy
+  moves about 14 points per item and its interval is very wide. We make no claim where intervals overlap.
+- **Some questions are partly answerable without the image.** The no-image control scores above chance on some jobs
+  (36% overall in the first run). Small option sets make guessing easier: J1 offers three options, and J5 and J6
+  are yes/no. We quantify it per job and per model in [bench/analysis/](../bench/analysis/) and read
+  each job's pictures score against its own no-image score, not against chance.
+- **Element selection may be easy.** J2's constraint is shown by a lock badge (hatching, dashed edges, a padlock and a
+  "fixed" legend) on fixed services, and structure vs service is visible from shape. The first run scored 11 / 11 on
+  it. It tests whether the model notices the badge more than whether it reasons about which move is possible.
+- **Gemini-only model set.** This is a Google Cloud project and all six models are Gemini on Vertex AI. The ranking is
+  within one vendor's family; other vendors' models were not run.
+- **Default thinking level.** Each model ran at Google's default thinking level (section 8). Higher levels may score
+  differently; `--thinking` exists but we did not sweep it.
+- **One seed set, one run per model.** All questions come from one set of 7 seeds, and each model answered each
+  question once. We have no estimate of run-to-run variance or of variance across seed sets; the bootstrap intervals
+  cover item sampling only.
+- **Cost caps.** Every paid run is capped with `--max-usd`. The caps set the number of seeds, the size of the control
+  samples and the absence of repeats.
+
+**About the design.**
 
 - **Simplified geometry.** Axis-aligned boxes and straight round runs only: no fittings, bends, slopes, insulation or
   hangers; one ceiling void with one or two beams. Real coordination models are messier.
 - **One kind of fix.** J3 scores a single straight move. Iris Engineering also offsets with bends, reroutes, trims and
   resizes; those are not benchmarked yet.
-- **Synthetic look.** Clean renders, not exports of production models or site photos, so results say how a model reads
-  coordination renders, not the field.
+- **Synthetic look.** Clean renders, not exports of production models or site photos.
 - **Direction words.** North and east are given as a convention and drawn as a compass in every picture; the planted
   good fixes are vertical, so J3 rarely depends on it, but J8's north questions do.
-- **Who moves is often a prior.** With structure vs service as the only constraint, J2 can be answered from what a
-  beam looks like; locked elements (`--locked-services`, a padlock in the picture) make it a question about the
-  picture.
 - **Tolerances.** The engine cross-check allows 10 mm where a cylinder or cut beam is triangulated; perpendicular round
   runs are measured conservatively.
 - **Determinism is per machine.** SwiftShader gives identical bytes for the same job on the same machine, not
   necessarily across machines; the scenes and truths are identical everywhere.
-- **Small runs, wide intervals.** Every accuracy carries a bootstrap CI; we make no claim where intervals overlap.
 - **Cost weights are judgement,** not measured site costs.
-- **One small run so far.** The committed sample ([bench/sample-run/](../bench/sample-run/README.md)) is one model,
-  `gemini-3.8-flash`, on 7 seeds: 58% [47%, 67%] over 95 pictures items, with 7 to 11 items per job, so the per-job
-  intervals are wide. Larger runs and more models are future work.
+- **Not yet in a run:** the counterfactual control and the run-wide engine cross-check with a visible-pixel filter
+  (sections 6 and 7, in progress).
 
-## 12. How this maps to the judging criteria
+## 13. What we would do next
+
+- **More scene families.** Generate PDF drawing sheets and STEP machine assemblies (both already read by Iris
+  Engineering) with the same geometry-first truth, so results do not rest on one generator.
+- **Bigger, balanced jobs.** Grow the small jobs (J4 first), add seed sets, and repeat each model run to measure
+  variance.
+- **Act on guessability.** Use the no-image results to drop or re-balance questions that can be guessed, and add J2
+  variants where the constraint is not shown by a lock badge (for example, both elements are services and only one
+  has room to move).
+- **Finish the in-progress controls.** Counterfactual pairs (one geometric change that flips the answer) and the
+  run-wide engine cross-check with a visible-pixel filter.
+- **Wider model set and settings.** Run non-Gemini models through the same runner, and sweep thinking levels and
+  media resolution.
+- **More fix kinds.** Benchmark offsets with bends, reroutes, trims and resizes, graded by the same checker.
+
+## 14. How this maps to the judging criteria
 
 | Criterion (weight) | What the jury looks for | Where VisionBench answers it |
 |---|---|---|
 | Working implementation and repeatability (25%) | Pipeline runs end to end, reusable beyond one example | One CLI, `iris-bench all --seeds 0:N`: any number of seeded scenes; parallel workers; reply cache; offline fake model; Vertex batch lines; bench tests in `server/tests/bench/` |
 | Validity and validation evidence (25%) | Questions need vision; the image holds the evidence; answers verified independently of the model | Visual-only prompts enforced by a test; scale bar and visible-pixel evidence; truth from closed-form geometry, cross-checked by Iris's engine; no-image and swapped controls; `verify` (truth frozen, re-derived, letters shown) |
 | Meaningful variation (20%) | Tasks vary relationships and reasoning, not just counts | Nine jobs in eight categories, from clash identification to resolution validity; three clash states; openings, constraints, multi-element relations; challenge axes in section 10 |
-| Original approach and engineering judgement (15%) | Design choices, scope, resource use, honest limits, quality of findings | Questions taken from a working product's workflow; the grader is the same geometry that verifies fixes in Iris Engineering; J3 graded by outcome, not by matching one answer; partial credit, cost-weighted errors, slices; section 11 |
+| Original approach and engineering judgement (15%) | Design choices, scope, resource use, honest limits, quality of findings | Questions taken from a working product's workflow; the grader is the same geometry that verifies fixes in Iris Engineering; J3 graded by outcome, not by matching one answer; partial credit, cost-weighted errors, slices; findings in section 11; limitations in section 12 |
 | Practical impact and communication (15%) | Application, why errors matter, scoring separates right from wrong, clear demo | MEP coordination and the error-to-site table (section 1); `report.html` shows right and wrong answers side by side with the checker's reason |
 
-## 13. Code map
+## 15. Code map
 
 | File | Role |
 |---|---|

@@ -1,0 +1,23 @@
+{
+  "slide_a": {
+    "kicker": "Results · six Gemini models on Vertex AI",
+    "title": "Frontier model results.",
+    "chart_label": "Accuracy by model · 433 frozen questions",
+    "bullets": [
+      {"icon": "check", "title": "PLACEHOLDER: best model", "text": "**gemini-4-argon** leads at **71%**, 13 points above Gemini 3.8 Flash."},
+      {"icon": "cross", "title": "PLACEHOLDER: still far from reliable", "text": "No model clears **75%** on questions that need the picture."},
+      {"icon": "warn", "title": "PLACEHOLDER: confidence stays high", "text": "Every model states **≥90%** confidence, right or wrong."}
+    ],
+    "note": "PLACEHOLDER note · n=433 per model · 95% bootstrap CIs in bench/results/leaderboard.md"
+  },
+  "slide_b": {
+    "kicker": "Findings · where models fail",
+    "title": "Where models fail.",
+    "chart_label": "Accuracy by category × model",
+    "bullets": [
+      {"icon": "cross", "title": "PLACEHOLDER: fixes and openings", "text": "Resolution validity and opening selection stay lowest for **all six** models."},
+      {"icon": "check", "title": "PLACEHOLDER: scale helps selection", "text": "Bigger models gain most on element selection and clash identification."}
+    ],
+    "callout": "PLACEHOLDER: so Iris checks **every** AI answer with exact geometry."
+  }
+}
